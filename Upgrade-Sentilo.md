@@ -2,6 +2,11 @@
 
 This page describe how to upgrade Sentilo to the new releases.
 
+There are a few rules that you should keep in mind when upgrade Sentilo:
+* Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
+* Our goal is that the REST API in every new minor release will be compatible with earlier versions of Sentilo belonging to the same major release. 
+
+
 ## Migrating from 1.2 to 1.3
 The release 1.3 have two changes that may not be compatible with an older release of Sentilo. 
 
