@@ -3,17 +3,34 @@
 This page describe how to upgrade Sentilo to the new releases.
 
 ## Migrating from 1.2 to 1.3
+The release 1.3 have two changes that may not be compatible with an older release of Sentilo. 
 
-TODO
+### Add new column to sentilo_observations table
+If you have deployed the relational agent, to upgrade to release 1.3 you must first update your relational schema where observations are persisted. This is because a new field (`location`) has been added to the list of attributes that are persisted by the agent.
+
+All you need to do is to run a the following command in your relational schema to do this update:
+
+   `ALTER TABLE sentilo_observations ADD location varchar2(50);`
+
+### Add new ADMIN role
+ADMIN is a new role that lets you control who can modify an entity catalog resource via the API REST. By default, the only entities that can modify a resource are the _resource owner_ and the _sentilo-catalog_ (these two entities must always be able to do this).
+
+In older releases of Sentilo, a resource could be modified by any entity with the WRITE permission over their owner. But now is mandatory to have the ADMIN permission.
+
+To update your older permissions definitions you must run the following commands in your MongoDB database:
+
+`db.permission.update({ $where: "this.source == this.target" } , { $set: {type:"ADMIN"} }, { multi: true });`
+`db.permission.update({ source: "sentilo-catalog" } , { $set: {type:"ADMIN"} }, { multi: true }); `
+
 
 ## Migrating from 1.1 to 1.2
-The main change in release 1.2 is to set UTC as the default platform's timezone: all internal timestamps are interpreted and persisted as UTC timestamps.  And all input timestamps are also interpreted as UTC timestamps (if not timezone indicated when timestamp is sent via the API).
+The main change in release 1.2 is to set UTC as the default platform's timezone: all internal timestamps are interpreted and persisted as UTC.  And all input timestamps are also interpreted as UTC (if not timezone indicated when timestamp is sent via the API).
 
 If you want to work with a different timezone, you must follow the following steps:
 
 * Use the format `dd/MM/yyyy'T'HH:mm:ssZ` to send timestamps to the platform via the API, where Z is a [RFC 822 timezone](http://docs.oracle.com/javase/6/docs/api/java/text/SimpleDateFormat.html#rfc822timezone) 
 
-* Set the new catalog property `catalog.default.timezone` to your local timezone for convert timestamps before show it in graphics. For example, `catalog.default.timezone=CET` will convert all internal UTC timestamps to CET before show them in the graphics.  
+* Set the new catalog property `catalog.default.timezone` to your local timezone for convert timestamps before show it in graphics. For example, `catalog.default.timezone=CET` will convert all internal timestamps, based on UTC, to CET before show them in the graphics.  
 
 ## Migrating from 1.0 to 1.1
 All changes in release 1.1 are compatible with release 1.0, so to do the upgrade is only necessary to download, build and deploy the platform.
