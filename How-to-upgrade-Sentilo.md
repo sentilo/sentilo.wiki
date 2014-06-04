@@ -1,4 +1,4 @@
-# Upgrade Sentilo
+# How to upgrade Sentilo
 
 This page describe how to upgrade Sentilo to a new release. 
 
