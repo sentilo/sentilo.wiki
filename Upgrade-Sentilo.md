@@ -1,6 +1,6 @@
 # Upgrade Sentilo
 
-This page describe how to upgrade Sentilo to the new releases.
+This page describe how to upgrade Sentilo to a new release. 
 
 There are a few rules that you should keep in mind when upgrade Sentilo:
 * Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
