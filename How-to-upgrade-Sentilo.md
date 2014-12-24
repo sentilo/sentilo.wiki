@@ -6,6 +6,54 @@ There are a few rules that you should keep in mind when upgrade Sentilo:
 * Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
 * Our goal is that the REST API in every new minor release will be compatible with earlier versions of Sentilo belonging to the same major release. 
 
+## Migrating from 1.3 to 1.4
+For a successful upgrade of Sentilo from release 1.3.0 take the following steps before you start the download, build and deploy process of the new release.
+
+### Backup MongoDB database
+It is not mandatory, but it's best practice to ensure you have a backup in the event something goes wrong.
+
+### Set the timezone in your Tomcat server to UTC
+To set Timezone in Tomcat, modify your script to start the server (e.g. `catalina.sh` or `setup.sh`) and add: 
+
+`-Duser.timezone=UTC`
+
+### Upgrade component icon value in database
+As you might have read (issue [#25](https://github.com/sentilo/sentilo/issues/25)), this release has improved the icons types and load. You have two options for upgrade the older icons:
+* Modify them via the administrative console (Component Type CRUD.
+* Modify them directly on MongoDB
+
+The last option implies that you must run the following command in your MongoDB database:
+
+    db.componentType.find({"_class" : "org.sentilo.web.catalog.domain.ComponentType"}).forEach(function (e) { 
+        if(e.icon){ 
+            db.componentType.update({"_id" : e._id}, {$set:{icon:"pins"+e.icon}});
+        }
+    });
+
+To do it, you could copy the previous code into a new javascript file (*.js) in your file system, and from the command line run the following command:
+
+    mongo yourFile.js
+
+
+### Modify location field definition in MongoDB
+As you might have read (issue [#11](https://github.com/sentilo/sentilo/issues/11)), Sentilo now allows register components with more than one coordinate. This means that current location field definition must be upgrade on MongoDB.
+
+To do it, we proceed as in the previous case: copy into a new javascript file the following commands:
+
+    db.component.update({"_class" : "org.sentilo.web.catalog.domain.Component"},{ $rename: { 'location': 'locationOld' } }, { multi: true } );
+
+    db.component.find({"_class" : "org.sentilo.web.catalog.domain.Component"}).forEach(function (e) { 
+     if(e.locationOld){ 
+      db.component.update({"_id" : e._id}, { $push: { "location.centroid" : {$each : [parseFloat(e.locationOld.longitude), parseFloat(e.locationOld.latitude)] }}} );
+      db.component.update({"_id" : e._id}, { $push: { "location.coordinates" : {$each : [{longitude:parseFloat(e.locationOld.longitude), latitude:parseFloat(e.locationOld.latitude)}] }}} );
+     }
+    });
+    
+    db.component.update({"_class":"org.sentilo.web.catalog.domain.Component"},{ $unset: {locationOld: ""}},{ multi: true });
+
+and run from command line: 
+
+    mongo yourFile.js
 
 ## Migrating from 1.2 to 1.3
 The release 1.3 have two changes that may not be compatible with an older release of Sentilo. 
