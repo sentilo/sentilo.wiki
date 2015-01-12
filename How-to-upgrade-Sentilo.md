@@ -75,6 +75,7 @@ Run the following commands in your MongoDB database to update your old permissio
 * and the `sentilo-catalog` over any entity
 
   `db.permission.update({ $where: "this.source == this.target" } , { $set: {type:"ADMIN"} }, { multi: true });`
+
   `db.permission.update({ source: "sentilo-catalog" } , { $set: {type:"ADMIN"} }, { multi: true }); `
 
 
