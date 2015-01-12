@@ -63,10 +63,10 @@ If you have deployed the relational agent, to upgrade to release 1.3 you must fi
 
 All you need to do is to run the following command in your relational schema to do this update:
 
-   `ALTER TABLE sentilo_observations ADD location varchar2(50);`
+   `ALTER TABLE sentilo_observations ADD location varchar(50);`
 
 ### Add new ADMIN role
-`ADMIN `is a new role that lets you control who can modify an catalog resource (`sensors` and `components`) via the API REST. By default, the only entities that can modify a resource are the _resource owner_ and the _sentilo-catalog_ (these two entities must always be able to do this).
+`ADMIN `is a new role that lets you control who can modify a catalog resource (`sensors` and `components`) via the API REST. By default, the only entities that can modify a resource are the _resource owner_ and the _sentilo-catalog_ (these two entities must always be able to do this).
 
 In older releases of Sentilo, a resource could be modified by any entity with the `WRITE` permission over their owner. But now is mandatory to have the `ADMIN` permission.
 
@@ -74,8 +74,8 @@ Run the following commands in your MongoDB database to update your old permissio
 * any entity over itself 
 * and the `sentilo-catalog` over any entity
 
-`db.permission.update({ $where: "this.source == this.target" } , { $set: {type:"ADMIN"} }, { multi: true });`
-`db.permission.update({ source: "sentilo-catalog" } , { $set: {type:"ADMIN"} }, { multi: true }); `
+  `db.permission.update({ $where: "this.source == this.target" } , { $set: {type:"ADMIN"} }, { multi: true });`
+  `db.permission.update({ source: "sentilo-catalog" } , { $set: {type:"ADMIN"} }, { multi: true }); `
 
 
 ## Migrating from 1.1 to 1.2
