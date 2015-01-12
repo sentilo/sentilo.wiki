@@ -13,7 +13,7 @@ For a successful upgrade of Sentilo from release 1.3.0 take the following steps 
 It is not mandatory, but it's best practice to ensure you have a backup in the event something goes wrong.
 
 ### Set the timezone in your Tomcat server to UTC
-To set Timezone in Tomcat, modify your script to start the server (e.g. `catalina.sh` or `setup.sh`) and add: 
+To set Timezone in Tomcat, the startup script (e.g. `catalina.sh` or `setup.sh`) must be modified to include the following code:
 
 `-Duser.timezone=UTC`
 
