@@ -27,7 +27,9 @@ Starting with this release, we provide a set of migration scripts aimed to simpl
 where `%sentilo_local_path%` is your local Sentilo installation path.
 
 #### Upgrade MongoDB
-Changes in MongoDB are classified into two main categories: insert new data related to the multitenant feature (such as the default super admin user and the default tenant) and for each stored document, rename of an audit field. 
+Changes in MongoDB are classified into two main categories: 
+* insert new data related to the multitenant feature (such as the default super admin user and the default tenant) 
+* and for each stored document, rename of an audit field. 
 
 The upgrade script is located at:
   
@@ -40,12 +42,27 @@ But take note that **you should review it** before running it. In particular, yo
     "fill_in@your.mail", "createdAt" : new ISODate(), "active" : true, "roles" : [  "SUPER_ADMIN" ] }); 
 
 
-Once you have change the default data, to run the upgrade script you only need to run the following command from your Sentilo server:
+Once you have change the default data, to execute the upgrade script you only need to run the following command from your Sentilo server:
 
 `mongo –u sentilo –p sentilo sentilo /%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js`
 
-Please keep in mind that the default Sentilo MongoDB settings as defined in the [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup) page has been used to run the previous command. 
+Please keep in mind that the default Sentilo MongoDB settings, as defined in the [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HMongoDBsettings) page, has been used to run the previous command. If you have modified these settings, be sure to make the appropriate changes to above command before running it.
 
+#### Upgrade Redis
+Changes in Redis are classified into two categories too:
+* Rename some internals keys
+* Create new pairs (key,value) to initialize the new metrics used internally by Sentilo.
+
+To apply these changes two [Lua](http://www.lua.org/) scripts are provided, located at:
+
+    `/%sentilo_local_path%/scripts/upgrades/1.5.0/redis/`
+
+To execute these scripts you only need to run the following commands from your Sentilo server:
+
+    redis-cli  -a sentilo --eval  /%sentilo_local_path%/scripts/upgrades/1.5.0/redis/init_metric_keys.lua
+    redis-cli  -a sentilo --eval  /%sentilo_local_path%/scripts/upgrades/1.5.0/redis/rename_alert_keys.lua
+
+As pointed out above, the default Sentilo Redis settings, as defined in the [Setup]( http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HRedissettings) page, has been used to run these commands. If you have modified these settings be sure to make the appropriate changes to each previous command before running them.
 
 
 ## Migrating from 1.3 to 1.4
