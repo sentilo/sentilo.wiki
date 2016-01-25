@@ -6,6 +6,48 @@ There are a few rules that you should keep in mind when upgrade Sentilo:
 * Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
 * Our goal is that the REST API in every new minor release will be compatible with earlier versions of Sentilo belonging to the same major release. 
 
+## Migrating from 1.4 to 1.5
+Sentilo release 1.5 adds some new features as well as fixes some minor bugs from previous releases ([changelog] (https://github.com/sentilo/sentilo/commit/af5a2bfa200e046a3716d502fe8d29ccbd548d12))
+
+For a successful upgrade of Sentilo from release 1.4.0 you must take the following steps before you actually begin the build and deploy process of the new release.
+
+### Step 1: stop Sentilo
+Stop your Sentilo platform
+
+### Step 2: take a backup from your backend
+It is not mandatory, but it's best practice to ensure you have a backup of MongoDB & Redis in the event something goes wrong.
+
+### Step 3: run backend migration scripts
+Among the changes made in this release, there is a set of features that involves an upgrade of the data stored in MongoDB, Redis and MySQL, either due to the resolution of a bug or because it has changed the internal structure of a document.
+
+Starting with this release, we provide a set of migration scripts aimed to simplify this upgrade process. You can find these scripts in your local directory: 
+
+   `/%sentilo_local_path%/scripts/upgrades/1.5.0/`
+
+where `%sentilo_local_path%` is your local Sentilo installation path.
+
+#### Upgrade MongoDB
+Changes in MongoDB are classified into two main categories: insert new data related to the multitenant feature (such as the default super admin user and the default tenant) and for each stored document, rename of an audit field. 
+
+The upgrade script is located at:
+  
+  `/%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js`
+
+But take note that **you should review it** before running it. In particular, you should review/modify the default super admin credentials and e-mail:
+
+    db.user.insert({ "_id" : "sadmin", "_class" : "org.sentilo.web.catalog.domain.User", "password" : "change_it",  
+    "passwordRepeat" : "change_it", "name" : "SuperAdmin user", "description" : "SuperAdmin user.", "email" : 
+    "fill_in@your.mail", "createdAt" : new ISODate(), "active" : true, "roles" : [  "SUPER_ADMIN" ] }); 
+
+
+Once you have change the default data, to run the upgrade script you only need to run the following command from your Sentilo server:
+
+`mongo –u sentilo –p sentilo sentilo /%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js`
+
+Please keep in mind that the default Sentilo MongoDB settings as defined in the [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup) page has been used to run the previous command. 
+
+
+
 ## Migrating from 1.3 to 1.4
 For a successful upgrade of Sentilo from release 1.3.0 take the following steps before you start the download, build and deploy process of the new release.
 
