@@ -22,7 +22,7 @@ Among the changes made in this release, there is a set of features that involves
 
 Starting with this release, we provide a set of migration scripts aimed to simplify this upgrade process. You can find these scripts in your local directory: 
 
-   `/%sentilo_local_path%/scripts/upgrades/1.5.0/`
+    /%sentilo_local_path%/scripts/upgrades/1.5.0/
 
 where `%sentilo_local_path%` is your local Sentilo installation path.
 
@@ -33,7 +33,7 @@ Changes in MongoDB are classified into two main categories:
 
 The upgrade script is located at:
   
-  `/%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js`
+    /%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js
 
 But take note that **you should review it** before running it. In particular, you should review/modify the default super admin credentials and e-mail:
 
@@ -44,7 +44,7 @@ But take note that **you should review it** before running it. In particular, yo
 
 Once you have change the default data, to execute the upgrade script you only need to run the following command from your Sentilo server:
 
-`mongo –u sentilo –p sentilo sentilo /%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js`
+    mongo –u sentilo –p sentilo sentilo /%sentilo_local_path%/scripts/upgrades/1.5.0/mongodb/upgrade_1.5.0.js
 
 Please keep in mind that the default Sentilo MongoDB settings, as defined in the [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HMongoDBsettings) page, has been used to run the previous command. If you have modified these settings, be sure to make the appropriate changes to above command before running it.
 
@@ -55,7 +55,7 @@ Changes in Redis are classified into two categories too:
 
 To apply these changes two [Lua](http://www.lua.org/) scripts are provided, located at:
 
-    `/%sentilo_local_path%/scripts/upgrades/1.5.0/redis/`
+    /%sentilo_local_path%/scripts/upgrades/1.5.0/redis/
 
 To execute these scripts you only need to run the following commands from your Sentilo server:
 
