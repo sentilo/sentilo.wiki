@@ -28,7 +28,7 @@ where `%sentilo_local_path%` is your local Sentilo installation path.
 
 #### Upgrade MongoDB
 Changes in MongoDB are classified into two main categories: 
-* insert new data related to the multitenant feature (such as the default super admin user and the default tenant) 
+* insert new data related to the multi-tenant feature (such as the default super admin user and the default tenant) 
 * and for each stored document, rename of an audit field. 
 
 The upgrade script is located at:
@@ -86,7 +86,7 @@ For example, for MySQL you should execute:
     commit;
 
 ### Step 4: Configure new features and start Sentilo
-Now that you have upgraded to 1.5 version, and if you are interested in such features, you should be able to configure the new features provided with this version: multitenant instance and anonymous access to Sentilo API.
+Now that you have upgraded to 1.5 version, and if you are interested in such features, you should be able to configure the new features provided with this version: multi-tenant instance and anonymous access to Sentilo API.
 
 You could read on the [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup) page about how to configure Sentilo to enable these features. 
 
