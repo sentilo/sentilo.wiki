@@ -85,6 +85,10 @@ For example, for MySQL you should execute:
     update sentilo_orders set published_at = STR_TO_DATE(timestamp, '%d/%m/%Y"T"%H:%i:%s') where published_at is null;
     commit;
 
+### Step 4: Configure new features and start Sentilo
+Now that you have upgraded to 1.5 version, and if you are interested in such features, you should be able to configure the new features provided with this version: multitenant instance and anonymous access to Sentilo API.
+
+You could read on the [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup) page about how to configure Sentilo to enable these features. 
 
 ## Migrating from 1.3 to 1.4
 For a successful upgrade of Sentilo from release 1.3.0 take the following steps before you start the download, build and deploy process of the new release.
