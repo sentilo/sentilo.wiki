@@ -64,6 +64,27 @@ To execute these scripts you only need to run the following commands from your S
 
 As pointed out above, the default Sentilo Redis settings, as defined in the [Setup]( http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HRedissettings) page, has been used to run these commands. If you have modified these settings be sure to make the appropriate changes to each previous command before running them.
 
+#### Upgrade relational tables
+We have added a new TIMESTAMP column to all Sentilo tables, named `published_at`, aimed to simplify and speed up  your SQL searches by timestamp. 
+
+To upgrade your Sentilo tables, you should execute the appropriate commands that you could find at the script:
+
+    /%sentilo_local_path%/scripts/upgrades/1.5.0/relational/upgrade_1.5.0.js
+
+Into this script you will find the commands to execute for MySQL and Oracle.  
+
+For example, for MySQL you should execute:
+
+    -- For MySQL
+    ALTER TABLE sentilo_observations ADD published_at TIMESTAMP NULL;
+    ALTER TABLE sentilo_orders ADD published_at TIMESTAMP NULL;
+    ALTER TABLE sentilo_alarms ADD published_at TIMESTAMP NULL;
+
+    update sentilo_observations set published_at = STR_TO_DATE(timestamp, '%d/%m/%Y"T"%H:%i:%s') where published_at  is null;
+    update sentilo_alarms set published_at = STR_TO_DATE(timestamp, '%d/%m/%Y"T"%H:%i:%s') where published_at is null;
+    update sentilo_orders set published_at = STR_TO_DATE(timestamp, '%d/%m/%Y"T"%H:%i:%s') where published_at is null;
+    commit;
+
 
 ## Migrating from 1.3 to 1.4
 For a successful upgrade of Sentilo from release 1.3.0 take the following steps before you start the download, build and deploy process of the new release.
