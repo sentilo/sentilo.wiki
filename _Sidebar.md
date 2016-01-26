@@ -1,4 +1,4 @@
-# How to upgrade
+# How to upgrade Sentilo
 * [Migrating from 1.4 to 1.5][14-to-15]
 * [Migrating from 1.3 to 1.4][13-to-14]
 * [Migrating from 1.2 to 1.3][12-to-13]
