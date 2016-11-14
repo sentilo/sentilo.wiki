@@ -6,10 +6,75 @@ There are a few rules that you should keep in mind when upgrade Sentilo:
 * Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
 * Our goal is that the REST API in every new minor release will be compatible with earlier versions of Sentilo belonging to the same major release. 
 
+## Migrating from 1.5 to 1.6
+As in previous versions, Sentilo release 1.6 adds some new features as well as fixes some minor bugs from previous releases ([changelog](https://github.com/sentilo/sentilo/commit/465af7dda2e9827a4971a334c6d66ea6357144eb))
+
+For a successful upgrade of Sentilo **from release 1.5.0** you must take the following steps before you actually begin the build and deploy process of the new release. 
+
+### Step 1: stop Sentilo
+Completely stop your Sentilo platform (stop agents, PubSub server and Tomcat server) 
+
+### Step 2: take a backup from your backend
+It is not mandatory, but it's best practice to ensure you have a backup of MongoDB & Redis in the event something goes wrong.
+
+### Step 3: run backend migration scripts
+Among the changes made in this release, there is a set of features that involves an upgrade of the data stored in MongoDB, Redis and Relational server, either due to the resolution of a bug or because it has changed the internal structure of a document.
+
+Once downloaded the new release, you can find the migration scripts in your local directory: 
+
+    /%sentilo_local_path%/scripts/upgrades/1.6.0/
+
+where %sentilo_local_path% is the directory where you have downloaded and save the Sentilo code.
+
+#### Upgrade MongoDB
+Changes in MongoDB are classified into two main categories: 
+* Remove wrong role USER from _admin _user
+* Put default values for both sensor state and alert active fields. By default, all sensors and alerts are set as active. 
+
+The upgrade script is located at:
+
+    /%sentilo_local_path%/scripts/upgrades/1.6.0/mongodb/upgrade_1.6.0.js
+
+To execute it you only need to run the following command from your command line:
+
+    mongo –u sentilo –p sentilo sentilo  /%sentilo_local_path%/scripts/upgrades/1.6.0/mongodb/upgrade_1.6.0.js
+
+Please keep in mind that the default Sentilo MongoDB settings, as defined in the  [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HMongoDBsettings) page, has been used to run the previous command. If you have modified these settings, be sure to make the appropriate changes to above command before running it.
+
+
+#### Upgrade Redis
+Changes in Redis are classified into two categories too:
+* Rename some internals keys
+* Initialize retry parameters values  in existing subscriptions
+
+To apply these changes three [Lua](http://www.lua.org/) scripts are provided, located at:
+
+    /%sentilo_local_path%/scripts/upgrades/1.6.0/redis/
+
+To execute these scripts you only need to run the following commands from your command line (in that order):
+
+    redis-cli  -a sentilo --eval  /%sentilo_local_path%/scripts/upgrades/1.6.0/redis/rename_alert_keys.lua
+    redis-cli  -a sentilo --eval  /%sentilo_local_path%/scripts/upgrades/1.6.0/redis/change_alerts.lua
+    redis-cli  -a sentilo --eval  /%sentilo_local_path%/scripts/upgrades/1.6.0/redis/change_subscriptions.lua
+
+As pointed out above, the default Sentilo Redis settings, as defined in the [Setup]( http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HRedissettings) page, has been used to run these commands. If you have modified these settings be sure to make the appropriate changes to each previous command before running them.
+
+#### Upgrade relational tables
+_**If you have not installed the relational agent, you can skip this step.**_
+
+We have added two new columns to all Sentilo tables, named _publisher _and _event_timestamp_, aimed to identify who has published an event and when this event has been published at Sentilo. 
+
+To upgrade your Sentilo tables, you should execute the appropriate commands that you could find at the folder:
+
+    /%sentilo_local_path%/Sentilo-agent-relational/src/main/resources/bd
+
+Into this folder you will find scripts to execute the update for MySQL (_upgrade_script_mysql_160.sql_) and for Oracle (_upgrade_script_oracle_160.sql_).  
+
+
 ## Migrating from 1.4 to 1.5
 Sentilo release 1.5 adds some new features as well as fixes some minor bugs from previous releases ([changelog] (https://github.com/sentilo/sentilo/commit/af5a2bfa200e046a3716d502fe8d29ccbd548d12))
 
-For a successful upgrade of Sentilo from release 1.4.0 you must take the following steps before you actually begin the build and deploy process of the new release.
+For a successful upgrade of Sentilo **from release 1.4.0** you must take the following steps before you actually begin the build and deploy process of the new release.
 
 ### Step 1: stop Sentilo
 Stop your Sentilo platform
@@ -65,13 +130,15 @@ To execute these scripts you only need to run the following commands from your S
 As pointed out above, the default Sentilo Redis settings, as defined in the [Setup]( http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HRedissettings) page, has been used to run these commands. If you have modified these settings be sure to make the appropriate changes to each previous command before running them.
 
 #### Upgrade relational tables
+_**If you have not installed the relational agent, you can skip this step.**_
+
 We have added a new TIMESTAMP column to all Sentilo tables, named `published_at`, aimed to simplify and speed up  your SQL searches by timestamp. 
 
-To upgrade your Sentilo tables, you should execute the appropriate commands that you could find at the script:
+To upgrade your Sentilo tables, you should execute the appropriate commands that you could find at the folder:
 
-    /%sentilo_local_path%/scripts/upgrades/1.5.0/relational/upgrade_1.5.0.js
+    /%sentilo_local_path%/Sentilo-agent-relational/src/main/resources/bd/
 
-Into this script you will find the commands to execute for MySQL and Oracle.  
+Into this folder you will find scripts to execute the update for MySQL (_upgrade_script_mysql_150.sql_) and for Oracle (_upgrade_script_oracle_150.sql_).  
 
 For example, for MySQL you should execute:
 
