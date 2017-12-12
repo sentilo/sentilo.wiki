@@ -28,7 +28,7 @@ where %sentilo_local_path% is the directory where you have downloaded and save t
 
 To execute it you only need to run the following command from your command line:
 
-    mongo –u sentilo –p sentilo sentilo  /%sentilo_local_path%/scripts/upgrades/1.6.0/mongodb/upgrade_1.7.0.js
+    mongo –u sentilo –p sentilo sentilo  /%sentilo_local_path%/scripts/upgrades/1.7.0/mongodb/upgrade_1.7.0.js
 
 Please keep in mind that the default Sentilo MongoDB settings, as defined in the  [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HMongoDBsettings) page, has been used to run the previous command. If you have modified these settings, be sure to make the appropriate changes to above command before running it.
 
