@@ -1,4 +1,5 @@
 # How to upgrade Sentilo
+* [Migrating from 1.6 to 1.7][16-to-17]
 * [Migrating from 1.5 to 1.6][15-to-16]
 * [Migrating from 1.4 to 1.5][14-to-15]
 * [Migrating from 1.3 to 1.4][13-to-14]
@@ -6,6 +7,7 @@
 * [Migrating from 1.1 to 1.2][11-to-12]
 * [Migrating from 1.0 to 1.2][10-to-11]
 
+[16-to-17]: https://github.com/sentilo/sentilo/wiki/How-to-upgrade-Sentilo#migrating-from-16-to-17
 [15-to-16]: https://github.com/sentilo/sentilo/wiki/How-to-upgrade-Sentilo#migrating-from-15-to-16
 [14-to-15]: https://github.com/sentilo/sentilo/wiki/How-to-upgrade-Sentilo#migrating-from-14-to-15
 [13-to-14]: https://github.com/sentilo/sentilo/wiki/How-to-upgrade-Sentilo#migrating-from-13-to-14
