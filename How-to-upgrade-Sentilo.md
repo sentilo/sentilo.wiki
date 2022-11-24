@@ -6,6 +6,45 @@ There are a few rules that you should keep in mind when upgrade Sentilo:
 * Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
 * Our goal is that the REST API in every new minor release will be compatible with earlier versions of Sentilo belonging to the same major release. 
 
+## Migrating from 1.8 to 1.9
+As in previous versions, Sentilo release 1.9 adds some new features as well as fixes some minor bugs from previous releases ([changelog](https://github.com/sentilo/sentilo/commit/5d3f14614e32a0dcf97df6f313df5b3798172504))
+
+For a successful upgrade of Sentilo **from release 1.8.0** you must take the following steps before you actually begin the build and deploy process of the new release. 
+
+### Step 1: stop Sentilo
+Completely stop your Sentilo platform (stop agents, PubSub server and Tomcat server) 
+
+### Step 2: take a backup from your backend
+It is not mandatory, but it's best practice to ensure you have a backup of MongoDB & Redis in the event something goes wrong.
+
+
+## Migrating from 1.7 to 1.8
+As in previous versions, Sentilo release 1.8 adds some new features as well as fixes some minor bugs from previous releases ([changelog](https://github.com/sentilo/sentilo/commit/a67bf99400b008541c40ff5715db49b65f65d22f))
+
+For a successful upgrade of Sentilo **from release 1.7.0** you must take the following steps before you actually begin the build and deploy process of the new release. 
+
+### Step 1: stop Sentilo
+Completely stop your Sentilo platform (stop agents, PubSub server and Tomcat server) 
+
+### Step 2: take a backup from your backend
+It is not mandatory, but it's best practice to ensure you have a backup of MongoDB & Redis in the event something goes wrong.
+
+### Step 3: run MongoDB migration script
+Among the changes made in this release, there is a set of features that involves an upgrade of the data stored in MongoDB.
+
+Once downloaded the new release, you can find the MongoDB upgrade script in your local directory: 
+
+    /%sentilo_local_path%/scripts/upgrades/1.8.0/mongodb/upgrade_1.8.0.js
+
+where %sentilo_local_path% is the directory where you have downloaded and save the Sentilo code.
+
+To execute it you only need to run the following command from your command line:
+
+    mongo –u sentilo –p sentilo sentilo  /%sentilo_local_path%/scripts/upgrades/1.8.0/mongodb/upgrade_1.8.0.js
+
+Please keep in mind that the default Sentilo MongoDB settings, as defined in the  [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HMongoDBsettings) page, has been used to run the previous command. If you have modified these settings, be sure to make the appropriate changes to above command before running it.
+
+
 ## Migrating from 1.6 to 1.7
 As in previous versions, Sentilo release 1.7 adds some new features as well as fixes some minor bugs from previous releases ([changelog](https://github.com/sentilo/sentilo/commit/fe185ff3545a243998d6fdfd686e9acdb72e33a3))
 
