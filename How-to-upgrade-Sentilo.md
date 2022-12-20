@@ -6,6 +6,87 @@ There are a few rules that you should keep in mind when upgrade Sentilo:
 * Every release of Sentilo follows, as far as possible, the rules defined by the [Semantic versioning specification](http://semver.org/)  
 * Our goal is that the REST API in every new minor release will be compatible with earlier versions of Sentilo belonging to the same major release. 
 
+## Migrating from 1.9 to 2.0
+As in previous versions, Sentilo release 2.0 adds some new features as well as fixes some minor bugs from previous releases ([changelog](https://github.com/sentilo/sentilo/commit/0a2c7c3e2282d03fafbe0bae55d70ad3ce9fc984))
+
+For a successful upgrade of Sentilo **from release 1.9.0** you must take the following steps before you actually begin the build and deploy process of the new release. 
+
+### Step 1: stop Sentilo
+Completely stop your Sentilo platform: stop agents, API server (a.k.a PubSub server) and Tomcat server. 
+
+### Step 2: take a backup from your backend
+It is not mandatory, but it's best practice to ensure you have a backup of MongoDB & Redis in the event something goes wrong.
+
+### Step 3: run backend migration scripts
+Among the changes made in this release, there is a set of features that involves an upgrade of the data stored in MongoDB, Redis and Relational server, either due to the resolution of a bug or because it has changed the internal structure of a document.
+
+Once downloaded the new release, you can find the migration scripts in your local directory: 
+
+    /%sentilo_local_path%/scripts/upgrades/2.0/
+
+where %sentilo_local_path% is the directory where you have downloaded and save the Sentilo code.
+
+#### 3.1 Upgrade Redis
+Before to run scripts to upgrade internal data stored in your Redis database, you must upgrade your Redis server to Redis 6.x (Sentilo v2.x uses Redis Streams and other features available only in Redis 6+). 
+
+Once you have upgrade your Redis server to v6.x , you only need to run the following script:
+
+    /%sentilo_local_path%/scripts/upgrades/2.0/redis/add_subs_registry.sh $REDIS_PORT $REDIS_PWD
+
+#### 3.2 Upgrade MongoDB
+Sentilo v2.x use features of MongoDB only avalilable when MongoDB is running in mode _replica set_ . So before to run script to upgrade internal data, you should run your MongoDB server in replica set mode ([here](https://www.mongodb.com/docs/v4.4/tutorial/convert-standalone-to-replica-set/) you can read how to convert a standalone instance to a replica set)
+
+In a nutshell, you should
+
+##### 3.2.1 Upgrade MongoDB configuration
+
+In your MongoDB configuration file you should add
+```yaml
+replication:
+   replSetName: "rs_sentilo" 
+   enableMajorityReadConcern: true
+...
+
+security:
+  ...
+  keyFile: ${path-to-your-mongod.keyfile}
+```
+
+where ${path-to-your-mongod.keyfile} is where you've created your [mongod.keyfile](https://www.mongodb.com/docs/manual/tutorial/enforce-keyfile-access-control-in-existing-replica-set/#enforce-keyfile-access-control-on-existing-replica-set), which is mandatory when your run a _replica set_ instance with security enabled.
+ 
+##### 3.2.2 Initialize replica set
+Once configuration is modified, you should restart MongoDB server and initialize replica set. Here we show an example based on a mongodb instance with access control enabled:
+
+```
+~# mongo --port $MONGO_PORT
+> use admin
+> db.auth($ADMIN_USER,$ADMIN_PWD);
+> rs.initiate();
+```
+where $ADMIN_USER and $ADMIN_PWD are the credentials of an admin user of your MongoDB instance (remember that Sentilo requires access control enabled in your MongoDB server)
+
+Once replica set is enabled and configured, you should run the upgrade script located at:
+```
+    /%sentilo_local_path%/scripts/upgrades/2.0/mongodb/upgrade_2.0.js
+```
+
+To execute it you only need to run the following command from your command line:
+```
+    mongo –u sentilo –p sentilo sentilo  /%sentilo_local_path%/scripts/upgrades/2.0/mongodb/upgrade_2.0.js
+```
+
+Please keep in mind that the default Sentilo MongoDB settings, as defined in the  [Setup](http://www.sentilo.io/xwiki/bin/view/Sentilo.Community.Documentation/Setup#HMongoDBsettings) page, has been used to run the previous command. If you have modified these settings, be sure to make the appropriate changes to above command before running it.
+
+#### 3.3 Upgrade relational tables
+_**If you have not installed the relational agent, you can skip this step.**_
+
+We have added new columns to all Sentilo tables, so to upgrade them you should execute the appropriate commands that you could find at the folder:
+
+    /%sentilo_local_path%/Sentilo-agent-relational/src/main/resources/bd
+
+Into this folder you will find scripts to execute the update for MySQL (_upgrade_script_mysql_200.sql_) and for Oracle (_upgrade_script_oracle_200.sql_).  
+
+
 ## Migrating from 1.8 to 1.9
 As in previous versions, Sentilo release 1.9 adds some new features as well as fixes some minor bugs from previous releases ([changelog](https://github.com/sentilo/sentilo/commit/5d3f14614e32a0dcf97df6f313df5b3798172504))
 
